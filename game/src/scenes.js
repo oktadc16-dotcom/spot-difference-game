@@ -28,15 +28,21 @@ function line(c, x1, y1, x2, y2, stroke, w = 3) {
   c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
 }
 function cloud(c, x, y, s, fill = '#ffffff') {
+  // Soft underside first, so clouds sit in the sky instead of floating flat.
+  ellipse(c, x, y + 9 * s, 40 * s, 16 * s, 'rgba(120,150,190,0.35)');
   ellipse(c, x, y, 42 * s, 20 * s, fill);
   ellipse(c, x - 30 * s, y + 6 * s, 30 * s, 15 * s, fill);
   ellipse(c, x + 32 * s, y + 6 * s, 32 * s, 16 * s, fill);
+  ellipse(c, x - 8 * s, y - 10 * s, 24 * s, 13 * s, fill);
 }
 function tree(c, x, y, s, leaf = '#3e9b4f', trunk = '#7a4a2b') {
   rect(c, x - 6 * s, y - 46 * s, 12 * s, 46 * s, trunk);
   circle(c, x, y - 78 * s, 38 * s, leaf);
   circle(c, x - 30 * s, y - 52 * s, 26 * s, leaf);
   circle(c, x + 30 * s, y - 52 * s, 26 * s, leaf);
+  // Sunlit patches on the canopy, offset toward the light.
+  circle(c, x - 14 * s, y - 92 * s, 13 * s, 'rgba(255,255,255,0.20)');
+  circle(c, x - 38 * s, y - 60 * s, 8 * s, 'rgba(255,255,255,0.16)');
 }
 function flower(c, x, y, petal, s = 1) {
   line(c, x, y, x, y - 16 * s, '#2f7d3c', 3 * s);

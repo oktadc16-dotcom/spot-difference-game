@@ -1,16 +1,24 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Twin Peeks — a spot-the-difference game for the make.fun bounty board.
+// Six hand-drawn vector scenes (harbour, cottage garden, kitchen, a cat in
+// orbit, forest camp, city night) are rendered twice side by side; the right
+// panel quietly hides six to eight small changes. Click either panel where
+// the pictures disagree: a green ring marks each find, the big counter drops,
+// streaks build bonus points, and a wrong click costs five seconds off the
+// clock. Three pulsing hints and a magnifier are there when eyes get tired.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// This file is only the courier. The game itself lives in game/ as static
+// files a desktop browser opens offline (game/index.html plus its ES modules
+// in game/src/), and the courier copies game/ and screenshots/ beside it
+// into the output folder, then writes dossier.json — the summary the judge
+// reads — through the vendored make.fun library.
+//
+// Try it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+
+const GAME_TITLE = 'Twin Peeks';
+const SCENE_COUNT = 6; // harbour, garden, kitchen, orbit cat, camp, city night
+const HINTS_PER_LEVEL = 3;
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -43,6 +51,8 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  // A one-line receipt so a local run says what it just handed in.
+  console.log(`${GAME_TITLE}: ${SCENE_COUNT} scenes, ${HINTS_PER_LEVEL} hints a level — dossier written to ${join(out, 'dossier.json')}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
