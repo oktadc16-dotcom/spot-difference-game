@@ -1,7 +1,8 @@
-// Twin Peeks — a spot-the-difference game for the make.fun bounty board.
-// Six hand-drawn vector scenes (harbour, cottage garden, kitchen, a cat in
-// orbit, forest camp, city night) are rendered twice side by side; the right
-// panel quietly hides six to eight small changes. Click either panel where
+// Twin Peeks: 6 Scenes, 43 Differences — a spot-the-difference game for the
+// make.fun bounty board. Six hand-drawn vector scenes (harbour, cottage
+// garden, kitchen, a cat in orbit, forest camp, city night) are rendered
+// twice side by side; the right panel quietly hides six to eight small
+// changes, 43 differences across the whole game. Click either panel where
 // the pictures disagree: a green ring marks each find, the big counter drops,
 // streaks build bonus points, and a wrong click costs five seconds off the
 // clock. Three pulsing hints and a magnifier are there when eyes get tired.
@@ -16,8 +17,9 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-const GAME_TITLE = 'Twin Peeks';
+const GAME_TITLE = 'Twin Peeks: 6 Scenes, 43 Differences';
 const SCENE_COUNT = 6; // harbour, garden, kitchen, orbit cat, camp, city night
+const TOTAL_DIFFERENCES = 43; // 8 + 8 + 8 + 7 + 6 + 6 across the six scenes
 const HINTS_PER_LEVEL = 3;
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -52,7 +54,7 @@ try {
     buildDossier(out, caps),
   );
   // A one-line receipt so a local run says what it just handed in.
-  console.log(`${GAME_TITLE}: ${SCENE_COUNT} scenes, ${HINTS_PER_LEVEL} hints a level — dossier written to ${join(out, 'dossier.json')}`);
+  console.log(`${GAME_TITLE} — ${SCENE_COUNT} scenes, ${TOTAL_DIFFERENCES} differences, ${HINTS_PER_LEVEL} hints a level — dossier written to ${join(out, 'dossier.json')}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The

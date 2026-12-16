@@ -1,6 +1,7 @@
-// Twin Peeks — a spot-the-difference game. Two near-identical pictures sit
-// side by side; click every difference on either picture before time runs out.
-// Six hand-drawn levels, hints, a magnifier, score, streaks and sound.
+// Twin Peeks: 6 Scenes, 43 Differences — a spot-the-difference game. Two
+// near-identical pictures sit side by side; click every difference on either
+// picture before time runs out. Six hand-drawn levels hiding 43 differences
+// in all, plus hints, a magnifier, score, streaks and sound.
 import { LEVELS, SCENE_W, SCENE_H } from './scenes.js';
 import { ensureAudio, sfx } from './audio.js';
 
@@ -214,7 +215,7 @@ function drawTitle() {
     'Two pictures. A handful of sneaky differences.',
     'Click a difference on either picture to ring it.',
     'Wrong clicks cost 5 seconds. Hints are precious!',
-    'Clear all 6 scenes to become Champion Peeker.',
+    'Clear all 6 scenes — 43 differences — to become Champion Peeker.',
   ], '▶  Start spotting', 'start');
 }
 
@@ -365,19 +366,49 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// Screenshot staging: ?shot=start|play|end renders a deterministic scene —
-// the real game mid-play with some differences ringed and several still hiding.
+// Screenshot staging: ?shot=play|orbit|city|end renders a deterministic
+// scene — the real game mid-play, some differences already ringed green on
+// both pictures, several still hiding, counter/streak/timer mid-action.
+// The first screenshot is the cover, so it is the densest gameplay frame,
+// never the title screen.
 if (shot) {
+  const stage = (index, foundIds, opts = {}) => {
+    startLevel(index, false);
+    game.found = new Set(foundIds);
+    game.score = opts.score ?? 0;
+    game.streak = opts.streak ?? 0;
+    game.timeLeft = opts.timeLeft ?? level().time;
+    game.hints = opts.hints ?? 3;
+    if (opts.hintId) {
+      const d = level().diffs.find((diff) => diff.id === opts.hintId);
+      game.hintPulse = { x: d.x, y: d.y, until: performance.now() + 60000 };
+    }
+    if (opts.magnifierAt) { game.magnifier = true; game.mouse = opts.magnifierAt; }
+    if (opts.toastText) toast(opts.toastText);
+  };
   if (shot === 'play') {
-    startLevel(0, false);
-    game.found = new Set(level().diffs.slice(0, 3).map((d) => d.id));
-    game.score = 375; game.streak = 3; game.timeLeft = 96;
-    game.hintPulse = { x: level().diffs[5].x, y: level().diffs[5].y, until: performance.now() + 60000 };
-    toast('✓ The big sail changed colour  +150');
+    // Harbor Morning, half cleared: four ringed, four still hiding.
+    stage(0, ['sunface', 'cloud', 'bird', 'sail'], {
+      score: 550, streak: 4, timeLeft: 96, hintId: 'flag',
+      toastText: '✓ The big sail changed colour  +175',
+    });
+  } else if (shot === 'orbit') {
+    // Cat in Orbit: planet, alien and rocket fin found, hint pulsing.
+    stage(3, ['planet', 'alien', 'fin'], {
+      score: 1450, streak: 3, timeLeft: 88, hints: 2, hintId: 'flag',
+      toastText: '✓ A rocket fin turned blue  +150',
+    });
+  } else if (shot === 'city') {
+    // City Night finale with the magnifier zoomed on the lit billboard.
+    stage(5, ['billboard', 'bus', 'hydrant'], {
+      score: 2310, streak: 3, timeLeft: 74, hints: 2, hintId: 'antenna',
+      magnifierAt: { x: PANELS[1].x + 377, y: PANELS[1].y + 172 },
+      toastText: '✓ The bus turned blue  +150',
+    });
   } else if (shot === 'end') {
-    startLevel(3, false);
-    game.found = new Set(level().diffs.map((d) => d.id));
-    game.score = 2840; game.mistakes = 4; game.best = 2840;
+    // Champion screen over the fully ringed final scene.
+    stage(5, LEVELS[5].diffs.map((d) => d.id), { score: 2840, timeLeft: 41 });
+    game.mistakes = 4; game.best = 2840;
     game.screen = 'champion';
   } else {
     game.screen = 'title';
